@@ -1,0 +1,10 @@
+apiVersion: 1
+providers:
+  - name: Jardin Intelligent
+    orgId: 1
+    folder: Maison intelligente
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards

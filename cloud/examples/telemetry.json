@@ -1,0 +1,12 @@
+{
+  "device_id": "garden-esp32",
+  "soil_percent": 18,
+  "rain_percent": 0,
+  "rain_detected": false,
+  "light_lux": 75.0,
+  "pump_on": false,
+  "led_on": false,
+  "pump_mode": "AUTO",
+  "led_mode": "OFF",
+  "watering_target": "NONE"
+}

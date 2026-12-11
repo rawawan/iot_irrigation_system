@@ -1,0 +1,28 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Secure S3 archive bucket for the smart garden MQTT controller
+
+Resources:
+  GardenTelemetryArchive:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      Tags:
+        - Key: Project
+          Value: JardinIntelligent
+        - Key: Purpose
+          Value: MQTTTelemetryArchive
+
+Outputs:
+  ArchiveBucketName:
+    Description: Set this as GARDEN_ARCHIVE_BUCKET for local_controller.py
+    Value: !Ref GardenTelemetryArchive
+  ArchivePrefix:
+    Value: jardin/

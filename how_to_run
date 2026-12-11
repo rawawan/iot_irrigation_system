@@ -1,0 +1,43 @@
+access powershell in c/users/benka
+aws --version
+sam --version
+
+put cli details with th help of this command:
+
+
+$env:AWS_ACCESS_KEY_ID = Read-Host "Access key ID"
+
+$secret = Read-Host "Secret access key" -AsSecureString
+$ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secret)
+$env:AWS_SECRET_ACCESS_KEY = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr)
+[Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr)
+
+$token = Read-Host "Session token" -AsSecureString
+$ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($token)
+$env:AWS_SESSION_TOKEN = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr)
+[Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr)
+
+$env:AWS_DEFAULT_REGION = "us-east-1"
+
+aws sts get-caller-identity --region us-east-1
+
+$env:GARDEN_ARCHIVE_BUCKET = "jardin-s3-archive-gardentelemetryarchive-kt46m9uvxy7e"
+& "$env:USERPROFILE\.venv-controller\Scripts\python.exe" cloud\local_controller.py --endpoint a1llpttuzw5rn9-ats.iot.us-east-1.amazonaws.com
+
+Dans la console AWS, ouvre AWS IoT Core et vérifie que :
+- le Thing du jardin existe ;
+- son certificat est actif ;
+- la politique IoT du certificat est bien attachée ;
+- le contrôleur et ESP32 utilisent leurs certificats respectifs.
+
+Ouvre ensuite MQTT test client et abonne-toi à :
+maison/jardin/telemetry
+maison/jardin/command
+
+dand terminale \mini projet\grafana
+
+Set-Location "C:\Users\benka\OneDrive\Documents\etudes_master\S3\IOT\mini projet\grafana"
+$env:AWS_ACCESS_KEY_ID = "NOUVELLE_CLE"
+$env:AWS_SECRET_ACCESS_KEY = "NOUVEAU_SECRET"
+$env:AWS_SESSION_TOKEN = "NOUVEAU_JETON"
+docker compose up -d --force-recreate

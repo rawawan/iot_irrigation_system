@@ -1,0 +1,95 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Jardin intelligent - archive S3 et catalogue Athena (controleur MQTT local)
+
+Resources:
+  ArchiveBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      VersioningConfiguration:
+        Status: Enabled
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  GardenCatalog:
+    Type: AWS::Glue::Database
+    Properties:
+      CatalogId: !Ref AWS::AccountId
+      DatabaseInput:
+        Name: jardin_intelligent
+        Description: Donnees IoT du jardin intelligent
+
+  GardenTelemetryTable:
+    Type: AWS::Glue::Table
+    Properties:
+      CatalogId: !Ref AWS::AccountId
+      DatabaseName: !Ref GardenCatalog
+      TableInput:
+        Name: telemetry
+        TableType: EXTERNAL_TABLE
+        Parameters:
+          classification: json
+          EXTERNAL: 'TRUE'
+        StorageDescriptor:
+          Location: !Sub s3://${ArchiveBucket}/jardin/
+          InputFormat: org.apache.hadoop.mapred.TextInputFormat
+          OutputFormat: org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat
+          SerdeInfo:
+            SerializationLibrary: org.openx.data.jsonserde.JsonSerDe
+            Parameters: { ignore.malformed.json: 'true' }
+          Columns:
+            - { Name: device_id, Type: string }
+            - { Name: soil_percent, Type: int }
+            - { Name: rain_percent, Type: int }
+            - { Name: rain_detected, Type: int }
+            - { Name: light_lux, Type: double }
+            - { Name: pump_on, Type: int }
+            - { Name: led_on, Type: int }
+            - { Name: pump_mode, Type: string }
+            - { Name: led_mode, Type: string }
+            - { Name: watering_target, Type: string }
+            - { Name: event_time, Type: bigint }
+
+  AthenaResultsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  GardenAthenaWorkgroup:
+    Type: AWS::Athena::WorkGroup
+    Properties:
+      Name: jardin-intelligent
+      State: ENABLED
+      WorkGroupConfiguration:
+        EnforceWorkGroupConfiguration: true
+        PublishCloudWatchMetricsEnabled: true
+        ResultConfiguration:
+          OutputLocation: !Sub s3://${AthenaResultsBucket}/results/
+          EncryptionConfiguration:
+            EncryptionOption: SSE_S3
+
+Outputs:
+  ArchiveBucketName:
+    Value: !Ref ArchiveBucket
+  AthenaResultsBucketName:
+    Value: !Ref AthenaResultsBucket
+  AthenaWorkgroup:
+    Value: !Ref GardenAthenaWorkgroup
+  GlueDatabase:
+    Value: !Ref GardenCatalog
+  GlueTable:
+    Value: !Ref GardenTelemetryTable

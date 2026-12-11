@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "author": "Projet jardin intelligent",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 170, "left": 150, "attrs": {} },
+    { "type": "wokwi-potentiometer", "id": "soil", "top": -70, "left": 150, "attrs": { "value": "350" } },
+    { "type": "wokwi-potentiometer", "id": "rain", "top": 300, "left": -190, "attrs": { "value": "900" } },
+    { "type": "wokwi-photoresistor-sensor", "id": "light", "top": 30, "left": 560, "attrs": { "lux": "500" } },
+    { "type": "wokwi-led", "id": "pump", "top": 300, "left": 520, "attrs": { "color": "red", "label": "Pompe (temoin)" } },
+    { "type": "wokwi-resistor", "id": "pumpR", "top": 340, "left": 490, "rotate": 90, "attrs": { "value": "220" } },
+    { "type": "wokwi-led", "id": "grow", "top": 410, "left": 520, "attrs": { "color": "red", "label": "LED de croissance" } },
+    { "type": "wokwi-resistor", "id": "growR", "top": 450, "left": 490, "rotate": 90, "attrs": { "value": "220" } },
+    { "type": "wokwi-text", "id": "note", "top": 520, "left": -170, "attrs": { "text": "Schema adapte: humidite sol (pot simule), pluie (entree AO simulee), lumiere (LDR AO), ESP32 et 2 sorties LED" } }
+  ],
+  "connections": [
+    [ "soil:VCC", "esp:3V3", "red", [] ], [ "soil:GND", "esp:GND.1", "black", [] ], [ "soil:SIG", "esp:34", "green", [] ],
+    [ "rain:VCC", "esp:3V3", "red", [] ], [ "rain:GND", "esp:GND.1", "black", [] ], [ "rain:SIG", "esp:35", "green", [] ],
+    [ "light:VCC", "esp:3V3", "red", [] ], [ "light:GND", "esp:GND.1", "black", [] ], [ "light:AO", "esp:32", "green", [] ],
+    [ "esp:25", "pumpR:1", "orange", [] ], [ "pumpR:2", "pump:A", "orange", [] ], [ "pump:C", "esp:GND.1", "black", [] ],
+    [ "esp:26", "growR:1", "orange", [] ], [ "growR:2", "grow:A", "orange", [] ], [ "grow:C", "esp:GND.1", "black", [] ]
+  ],
+  "dependencies": {}
+}

@@ -1,0 +1,14 @@
+apiVersion: 1
+datasources:
+  - name: Amazon Athena
+    uid: athena
+    type: grafana-athena-datasource
+    access: proxy
+    isDefault: true
+    jsonData:
+      authType: default
+      defaultRegion: ${AWS_REGION}
+      catalog: AwsDataCatalog
+      database: jardin_intelligent
+      workgroup: jardin-intelligent
+      outputLocation: ${ATHENA_OUTPUT_LOCATION}
